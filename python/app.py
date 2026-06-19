@@ -17,7 +17,14 @@ required by ``jwt_authorization_middleware`` and ``start_agent_process``.
 
 from __future__ import annotations
 
-from aiohttp.web import Application, Request, Response, run_app
+from aiohttp.web import (
+    Application,
+    Request,
+    Response,
+    json_response,
+    middleware,
+    run_app,
+)
 from microsoft_agents.authentication.msal import MsalConnectionManager
 from microsoft_agents.hosting.aiohttp import (
     CloudAdapter,
@@ -29,6 +36,21 @@ from microsoft_agents.hosting.core import AgentAuthConfiguration, MemoryStorage
 from agent import create_agent_app
 from backends import create_backend
 from config import config
+
+HEALTH_PATH = "/healthz"
+
+
+@middleware
+async def healthz_middleware(request: Request, handler):
+    """Unauthenticated liveness probe.
+
+    Runs BEFORE ``jwt_authorization_middleware`` so App Service / load-balancer
+    health pings (which carry no ``Authorization`` header) get a 200 instead of
+    the 401 the bot-channel auth middleware returns for anonymous requests.
+    """
+    if request.path == HEALTH_PATH:
+        return json_response({"status": "ok"})
+    return await handler(request)
 
 
 def _build_storage():
@@ -86,8 +108,14 @@ def main() -> None:
     async def messages(request: Request) -> Response:
         return await start_agent_process(request, app, adapter)
 
-    web_app = Application(middlewares=[jwt_authorization_middleware])
+    async def health(_request: Request) -> Response:
+        return json_response({"status": "ok"})
+
+    web_app = Application(
+        middlewares=[healthz_middleware, jwt_authorization_middleware]
+    )
     web_app.router.add_post("/api/messages", messages)
+    web_app.router.add_get(HEALTH_PATH, health)
     web_app["agent_configuration"] = auth
     web_app["agent_app"] = app
     web_app["adapter"] = adapter

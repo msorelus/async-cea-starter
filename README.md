@@ -48,7 +48,7 @@ RG=<your-resource-group> ./scripts/deploy.sh
 ```text
 async-cea-starter/
 ├── python/                     # Python CEA runtime
-│   ├── app.py                  # Composition root (aiohttp host)
+│   ├── app.py                  # Composition root (aiohttp host: /api/messages + /healthz)
 │   ├── agent.py                # Teams/M365 Copilot surface (backend-agnostic)
 │   ├── backends.py             # AIBackend protocol + StubBackend (swap seam)
 │   ├── async_reply.py          # Async/proactive long-running pattern
@@ -72,13 +72,24 @@ async-cea-starter/
 │   └── outline.png
 ├── scripts/
 │   ├── deploy.sh               # End-to-end deploy script
-│   └── package-teams.sh        # Build the Teams app package
+│   ├── package-teams.sh        # Build the Teams app package
+│   ├── validate_manifest.py    # Dual-surface manifest structural check
+│   └── scrub_gate.sh           # Fail on any leaked live identifier
 ├── docs/
 │   ├── architecture.md         # Architecture and async/proactive pattern
+│   ├── operations.md           # Monitoring, scaling/HA, rotation, rollback
+│   ├── security.md             # Identity model, RBAC, secrets, threat model
 │   ├── manual-steps.md         # Post-deploy manual steps
 │   ├── agent-365-runbook.md    # Entra Agent ID + Agent 365 registration
 │   ├── backend-swap.md         # How to replace the stub backend
 │   └── troubleshooting.md      # Common issues and fixes
+├── tests/                      # Pytest suite (excluded from the deploy zip)
+├── examples/
+│   └── http_backend.py         # Ready-to-copy real HTTP backend (any cloud)
+├── .github/workflows/ci.yml    # Lint, tests, bicep build, manifest, scrub gate
+├── AGENTS.md                   # Instructions for AI coding agents
+├── pyproject.toml              # Pytest + ruff configuration
+├── requirements-dev.txt        # Dev/test-only dependencies
 ├── .env.example                # Environment template
 ├── .gitignore
 └── README.md
@@ -106,6 +117,30 @@ The swap seam is in `python/backends.py` — look for the comment:
 ## REPLACE WITH YOUR REAL LONG-RUNNING AGENT
 ```
 
+## Development
+
+Run the checks locally (they mirror the CI workflow in `.github/workflows/ci.yml`):
+
+```bash
+# Install dev/test dependencies
+pip install -r python/requirements.txt -r requirements-dev.txt
+
+# Unit tests (lightweight fakes — no Azure or network required)
+pytest
+
+# Lint
+ruff check .
+
+# Infrastructure compiles, manifest is dual-surface, no leaked identifiers
+az bicep build --file infra/main.bicep
+python scripts/validate_manifest.py
+bash scripts/scrub_gate.sh
+```
+
+A liveness probe is exposed at `GET /healthz` (anonymous, returns `{"status":"ok"}`) and wired to App Service health checks.
+
+Working with an AI coding agent on this repo? See [AGENTS.md](AGENTS.md) for the golden rule and guardrails.
+
 ## End-State Checklist
 
 After completing the deploy + manual steps + Agent 365 runbook, verify:
@@ -123,6 +158,8 @@ After completing the deploy + manual steps + Agent 365 runbook, verify:
 | Document | Description |
 |----------|-------------|
 | [Architecture](docs/architecture.md) | System architecture, async/proactive pattern, infrastructure modules |
+| [Operations](docs/operations.md) | Monitoring, scaling and availability, secret rotation, rollback |
+| [Security](docs/security.md) | Identity model, least-privilege RBAC, secrets, network posture, threat model |
 | [Manual Steps](docs/manual-steps.md) | Post-deploy: Teams publish, M365Extensions channel, network lockdown |
 | [Agent 365 Runbook](docs/agent-365-runbook.md) | Mint Entra Agent ID + register in Agent 365 |
 | [Backend Swap](docs/backend-swap.md) | Replace the stub with your real long-running agent |

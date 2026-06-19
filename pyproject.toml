@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["python"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".venv", "**/.venv", "appPackage"]
+
+[tool.ruff.lint]
+# Real-bug surface (pyflakes + syntax + common correctness), not style churn.
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests reach into module internals (_seen, _bg_workers, _load) on purpose.
+"tests/*" = ["E402"]

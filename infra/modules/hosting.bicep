@@ -53,6 +53,7 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
     siteConfig: {
       linuxFxVersion: 'PYTHON|3.12'
       alwaysOn: true
+      healthCheckPath: '/healthz'
       vnetRouteAllEnabled: true
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
