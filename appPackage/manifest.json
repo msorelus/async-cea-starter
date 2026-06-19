@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.21",
+  "version": "1.0.0",
+  "id": "__BOT_APP_ID__",
+  "developer": {
+    "name": "<Your Organization>",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "name": {
+    "short": "Async CEA Starter",
+    "full": "Async CEA Starter"
+  },
+  "description": {
+    "short": "Async custom-engine agent on Azure Bot Service.",
+    "full": "Async CEA Starter — a 1:1 Microsoft Teams and M365 Copilot assistant running on Azure Bot Service. Ask a question in plain language; long-running answers are acknowledged immediately and the final response is delivered proactively back into this chat."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#FFFFFF",
+  "bots": [
+    {
+      "botId": "__BOT_APP_ID__",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "supportsCalling": false,
+      "supportsVideo": false
+    }
+  ],
+  "copilotAgents": {
+    "customEngineAgents": [
+      {
+        "id": "__BOT_APP_ID__",
+        "type": "bot"
+      }
+    ]
+  },
+  "permissions": ["identity"],
+  "validDomains": ["token.botframework.com"]
+}

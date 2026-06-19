@@ -1,0 +1,21 @@
+# Dependencies / build artifacts
+python/__pycache__/
+python/.venv/
+*.pyc
+
+# Environment secrets
+.env
+poc.env
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Teams app package (built artifact)
+appPackage/*.zip
+
+# Bicep compiled ARM output
+infra/main.json

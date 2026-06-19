@@ -1,0 +1,6 @@
+microsoft-agents-hosting-aiohttp==1.0.0
+microsoft-agents-hosting-teams==1.0.0
+microsoft-agents-authentication-msal==1.0.0
+microsoft-agents-storage-blob==1.0.0
+aiohttp==3.14.1
+python-dotenv==1.2.2
