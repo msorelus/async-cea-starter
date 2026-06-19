@@ -25,3 +25,13 @@ appPackage/*.zip
 
 # Bicep compiled ARM output
 infra/main.json
+
+# Terraform (commit .terraform.lock.hcl; ignore local state, caches, tfvars)
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
