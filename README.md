@@ -2,6 +2,8 @@
 
 A sanitized, reproducible reference kit for building **async custom-engine agents (CEAs)** on Azure Bot Service with the M365 Agents SDK for Python.  Ships dual-surface support (Microsoft Teams + M365 Copilot), an async/proactive long-running pattern, parameterized Bicep infrastructure, and an Agent 365 registration runbook.
 
+> **Validation status:** Parity-validated on 2026-06-18. The packaged kit was run against a live Azure Bot Service channel and confirmed to reproduce the async behavior on **both** Microsoft Teams and M365 Copilot — acknowledgement in under 15 seconds, followed by the proactive final answer delivered back into the original thread on each surface.
+
 ## What It Does
 
 1. User sends a message in **Teams** or **M365 Copilot**
