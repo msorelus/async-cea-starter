@@ -56,16 +56,23 @@ async-cea-starter/
 │   ├── obs.py                  # Observability seam (no-op by default)
 │   ├── requirements.txt        # Python dependencies
 │   └── run.sh                  # Local run script
-├── infra/                      # Parameterized Bicep
-│   ├── main.bicep              # Orchestrator
+├── infra/                      # Infrastructure as Code
+│   ├── main.bicep              # Bicep orchestrator
 │   ├── main.bicepparam         # Parameter file (fill in your values)
-│   └── modules/
-│       ├── identity.bicep      # User-assigned managed identity
-│       ├── storage.bicep       # Azure Blob Storage (conversation state)
-│       ├── keyvault.bicep      # Azure Key Vault (bot secret)
-│       ├── network.bicep       # VNet + private endpoints
-│       ├── bot.bicep           # Azure Bot + Teams + M365Extensions channels
-│       └── hosting.bicep       # App Service (Python 3.12)
+│   ├── modules/                # Bicep modules
+│   │   ├── identity.bicep      # User-assigned managed identity
+│   │   ├── storage.bicep       # Azure Blob Storage (conversation state)
+│   │   ├── keyvault.bicep      # Azure Key Vault (bot secret)
+│   │   ├── network.bicep       # VNet + private endpoints
+│   │   ├── bot.bicep           # Azure Bot + Teams + M365Extensions channels
+│   │   └── hosting.bicep       # App Service (Python 3.12)
+│   └── terraform/              # Terraform port — azurerm 4.78 + azapi 2.10 (Bicep parity)
+│       ├── main.tf             # Orchestrator (mirrors main.bicep)
+│       ├── variables.tf        # Input variables (parameter parity)
+│       ├── outputs.tf          # Stack outputs
+│       ├── versions.tf         # Provider/version pins
+│       ├── modules/            # identity · storage · keyvault · network · bot · hosting
+│       └── README.md           # Terraform port notes
 ├── appPackage/                 # Teams/M365 Copilot manifest
 │   ├── manifest.json           # Dual-surface manifest (v1.21)
 │   ├── color.png
