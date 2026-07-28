@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import time
 
+from backends import call_backend
 from obs import emit
 
 ASYNC_ACK_TEXT = (
@@ -48,7 +49,9 @@ def _is_duplicate(activity_id: str) -> bool:
     return False
 
 
-async def handle_async_turn(app, context, backend, conversation_key: str, user_text: str) -> None:
+async def handle_async_turn(
+    app, context, backend, conversation_key: str, user_text: str, identity=None
+) -> None:
     turn_start = time.monotonic()
     activity_id = context.activity.id or f"{conversation_key}:{int(time.time() * 1000)}"
 
@@ -73,20 +76,23 @@ async def handle_async_turn(app, context, backend, conversation_key: str, user_t
     # 3. Kick the worker WITHOUT awaiting — the handler returns now, the turn
     #    completes with 200, and the long job runs detached.
     task = asyncio.create_task(
-        _run_worker(app, backend, conversation_key, user_text, conversation_id, turn_start)
+        _run_worker(
+            app, backend, conversation_key, user_text, conversation_id, turn_start, identity
+        )
     )
     _bg_workers.add(task)
     task.add_done_callback(_bg_workers.discard)
 
 
 async def _run_worker(
-    app, backend, conversation_key: str, user_text: str, conversation_id: str, turn_start: float
+    app, backend, conversation_key: str, user_text: str, conversation_id: str,
+    turn_start: float, identity=None,
 ) -> None:
     started = time.monotonic()
     emit("worker.start", correlation_id=conversation_key)
 
     try:
-        answer = await backend.respond(conversation_key, user_text)
+        answer = await call_backend(backend, conversation_key, user_text, identity)
         print(
             f"[async] backend done after {int((time.monotonic() - started) * 1000)} ms; "
             "delivering proactively"

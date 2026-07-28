@@ -36,6 +36,7 @@ from microsoft_agents.hosting.core import AgentAuthConfiguration, MemoryStorage
 from agent import create_agent_app
 from backends import create_backend
 from config import config
+from user_auth import build_authorization
 
 HEALTH_PATH = "/healthz"
 
@@ -97,12 +98,24 @@ def main() -> None:
 
     storage = _build_storage()
     backend = create_backend(config)
+
+    # Opt-in user identity / OBO. Returns None (auth-less) unless OBO_ENABLED=true,
+    # so the default async POC path is byte-for-byte unchanged.
+    authorization = build_authorization(config, connection_manager, storage)
+    if authorization is not None:
+        print(
+            "[app] OBO enabled — Teams SSO required on the message route "
+            f"(graph={config.graph_oauth_connection}, "
+            f"backend={config.backend_oauth_connection or '<none>'})."
+        )
+
     app = create_agent_app(
         adapter=adapter,
         client_id=config.client_id,
         backend=backend,
         async_reply=config.async_mode,
         storage=storage,
+        authorization=authorization,
     )
 
     async def messages(request: Request) -> Response:

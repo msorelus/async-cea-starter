@@ -36,7 +36,10 @@ class HttpBackend:
 
     Satisfies the ``AIBackend`` protocol from ``backends.py``::
 
-        async def respond(self, conversation_key: str, user_text: str) -> str
+        async def respond(self, conversation_key, user_text, identity=None) -> str
+
+    When OBO is enabled, ``identity.backend_token`` is forwarded as the
+    ``Authorization: Bearer`` so the backend acts as the signed-in user.
     """
 
     def __init__(
@@ -51,7 +54,9 @@ class HttpBackend:
         self._api_key = api_key
         self._timeout_seconds = timeout_seconds
 
-    async def respond(self, conversation_key: str, user_text: str) -> str:
+    async def respond(
+        self, conversation_key: str, user_text: str, identity=None
+    ) -> str:
         # Imported lazily so the example file imports cleanly even where aiohttp
         # is not installed; the running kit always has aiohttp available.
         import aiohttp
@@ -60,7 +65,21 @@ class HttpBackend:
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
 
+        # Prefer the user's On-Behalf-Of bearer when present (OBO enabled — see
+        # docs/user-identity-obo.md): the backend then validates a short-lived,
+        # user-scoped token and acts AS the user. This overrides the static API-key
+        # fallback set above; the bot's client secret is never forwarded.
+        if identity is not None and getattr(identity, "backend_token", None):
+            headers["Authorization"] = f"Bearer {identity.backend_token}"
+
         payload = {"conversationId": conversation_key, "input": user_text}
+        if identity is not None:
+            # Forward WHO the user is so the backend can authorize / personalize.
+            payload["user"] = {
+                "oid": identity.oid,
+                "upn": identity.user_principal_name,
+                "name": identity.display_name,
+            }
         timeout = aiohttp.ClientTimeout(total=self._timeout_seconds)
 
         try:

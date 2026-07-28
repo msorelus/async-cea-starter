@@ -14,6 +14,10 @@ The kit uses three distinct identities, each with a single, well-scoped job. Kee
 
 The bot registration is **single-tenant** (`msaAppType: 'SingleTenant'` in `bot.bicep`), which narrows the token authority to your tenant.
 
+### Optional: Acting as the Signed-In User (On-Behalf-Of)
+
+By default the agent is anonymous — it never handles a user credential. When a workload must act on downstream systems **as the signed-in user**, enable the opt-in On-Behalf-Of (OBO) capability rather than forwarding the bot's client secret. Microsoft Teams single sign-on and Azure Bot Service broker a short-lived, user-scoped, audience-bound token that the backend validates itself; the client secret never leaves the agent. See [User Identity / OBO](user-identity-obo.md) for the design, setup, and a command-line verifier.
+
 ## Least-Privilege Access (RBAC)
 
 The workload identity is granted exactly two built-in Azure roles, each scoped to a single resource. It holds no subscription- or resource-group-wide rights.

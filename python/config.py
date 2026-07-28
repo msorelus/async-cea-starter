@@ -9,7 +9,7 @@ path works in both environments.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from os import environ
 
 try:  # dotenv is optional; no-op without a file
@@ -56,6 +56,19 @@ class AppConfig:
     azure_client_id: str  # UAMI client ID for ManagedIdentityCredential
     state_container_name: str
 
+    # --- User identity / On-Behalf-Of (OBO) — OFF by default ------------------
+    # When OBO_ENABLED=true, the message route requires Teams SSO and the agent
+    # resolves the signed-in user's identity (Microsoft Graph) and, when a BACKEND
+    # connection is configured, a delegated On-Behalf-Of token for the backend's
+    # own API audience. All fields default off/empty so the async POC is unchanged.
+    # See docs/user-identity-obo.md. These are last (and defaulted) so existing
+    # AppConfig(...) call sites keep working unchanged.
+    obo_enabled: bool = False
+    graph_oauth_connection: str = "GRAPH"  # Azure Bot OAuth connection (Entra ID v2)
+    graph_scopes: list[str] = field(default_factory=lambda: ["User.Read"])
+    backend_oauth_connection: str = ""  # 2nd Azure Bot OAuth connection scoped to the backend API
+    backend_api_scope: str = ""  # e.g. api://<backend-app-id>/access_as_user
+
 
 def _load() -> AppConfig:
     return AppConfig(
@@ -69,6 +82,13 @@ def _load() -> AppConfig:
         azure_storage_blob_endpoint=_optional("AZURE_STORAGE_BLOB_ENDPOINT"),
         azure_client_id=_optional("AZURE_CLIENT_ID"),
         state_container_name=_optional("STATE_CONTAINER_NAME", "bot-state"),
+        obo_enabled=_optional("OBO_ENABLED", "false").lower() == "true",
+        graph_oauth_connection=_optional("GRAPH_OAUTH_CONNECTION", "GRAPH"),
+        graph_scopes=[
+            s for s in _optional("GRAPH_SCOPES", "User.Read").replace(",", " ").split() if s
+        ],
+        backend_oauth_connection=_optional("BACKEND_OAUTH_CONNECTION", ""),
+        backend_api_scope=_optional("BACKEND_API_SCOPE", ""),
     )
 
 

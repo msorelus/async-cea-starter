@@ -167,6 +167,7 @@ After completing the deploy + manual steps + Agent 365 runbook, verify:
 | [Architecture](docs/architecture.md) | System architecture, async/proactive pattern, infrastructure modules |
 | [Operations](docs/operations.md) | Monitoring, scaling and availability, secret rotation, rollback |
 | [Security](docs/security.md) | Identity model, least-privilege RBAC, secrets, network posture, threat model |
+| [User Identity / OBO](docs/user-identity-obo.md) | Opt-in: act as the signed-in user via Teams SSO + On-Behalf-Of, with a CLI verifier |
 | [Manual Steps](docs/manual-steps.md) | Post-deploy: Teams publish, M365Extensions channel, network lockdown |
 | [Agent 365 Runbook](docs/agent-365-runbook.md) | Mint Entra Agent ID + register in Agent 365 |
 | [Backend Swap](docs/backend-swap.md) | Replace the stub with your real long-running agent |
