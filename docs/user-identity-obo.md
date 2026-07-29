@@ -294,9 +294,9 @@ payload["user"] = {"oid": identity.oid, "upn": identity.user_principal_name, "na
 
 Your backend validates that bearer like any Microsoft Entra ID token: check the issuer, the audience (its own API), the `access_as_user` scope, and the signature — then read the user from the token.
 
-## Phase 2 — Federated Identity (PingFederate and similar)
+## Phase 2 — Federated Identity
 
-When workforce sign-in is federated (for example, with PingFederate), the most common model is that the federation provider handles only the interactive sign-in moment while **Microsoft Entra ID remains the token authority** for Microsoft 365, Teams, and the OBO exchange. In that model, **nothing in this guide changes** — the user simply authenticates through the federation provider before Microsoft Entra ID issues the token.
+When workforce sign-in is federated through an external identity provider, the most common model is that the federation provider handles only the interactive sign-in moment while **Microsoft Entra ID remains the token authority** for Microsoft 365, Teams, and the OBO exchange. In that model, **nothing in this guide changes** — the user simply authenticates through the federation provider before Microsoft Entra ID issues the token.
 
 A different design is needed only for a specific downstream system that must trust tokens issued directly by another identity provider; there, add an OAuth 2.0 token-exchange bridge for that one target, without redesigning the sign-in path. The gating activity is an inventory: for each system the agent must call as the user, confirm whether it accepts a Microsoft Entra ID delegated token or requires a bridge.
 
